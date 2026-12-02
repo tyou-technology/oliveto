@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   FileText,
   FolderOpen,
+  Handshake,
   LayoutDashboard,
   MessageSquare,
   Newspaper,
@@ -44,6 +45,7 @@ export const navigationItems: NavigationItem[] = [
   //   href: ROUTES.ADMIN.DASHBOARD.AUDITORIAS,
   // },
   { icon: Newspaper, label: "Artigos", href: ROUTES.ADMIN.DASHBOARD.ARTIGOS },
+  { icon: Handshake, label: "Parceiros", href: ROUTES.ADMIN.DASHBOARD.PARCEIROS },
   {
     icon: MessageSquare,
     label: "Contatos",

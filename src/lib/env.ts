@@ -18,6 +18,9 @@ export const envSchema = z.object({
   // Optional server-only override for server-side fetches (e.g. WSL2 / Docker
   // where the Next.js Node process can't reach the public API URL via localhost).
   API_INTERNAL_URL: z.string().url().optional(),
+  // Server-only shared secret for POST /api/revalidate (sent by the API in the
+  // x-revalidate-secret header). When absent the route answers 503.
+  REVALIDATE_SECRET: z.string().min(32).optional(),
 });
 
 const _env = envSchema.safeParse({
@@ -26,6 +29,7 @@ const _env = envSchema.safeParse({
   NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
   NEXT_PUBLIC_CLIENT_TOKEN: process.env.NEXT_PUBLIC_CLIENT_TOKEN,
   API_INTERNAL_URL: process.env.API_INTERNAL_URL,
+  REVALIDATE_SECRET: process.env.REVALIDATE_SECRET,
 });
 
 if (!_env.success) {

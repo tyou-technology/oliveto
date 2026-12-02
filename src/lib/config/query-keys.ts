@@ -31,4 +31,9 @@ export const QUERY_KEYS = {
     LIST: (filters: LeadFilters) => ["leads", "list", filters] as const,
     UNREAD_COUNT: ["leads", "unread-count"] as const,
   },
+  PARTNERS: {
+    ALL: ["partners"] as const,
+    LIST: ["partners", "list"] as const,
+    DETAIL: (id: string) => ["partners", "detail", id] as const,
+  },
 } as const;

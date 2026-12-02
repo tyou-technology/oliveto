@@ -953,6 +953,36 @@ interface LeadFilters {
 
 ---
 
+### Partners — `/partners`
+
+| Método | Rota               | Auth  | Corpo                                                                  | Retorno                           | Status |
+| ------ | ------------------ | ----- | ---------------------------------------------------------------------- | --------------------------------- | ------ |
+| GET    | `/partners/active` | —     | —                                                                      | `ApiResponse<PublicPartner[]>`    | 200    |
+| GET    | `/partners`        | ADMIN | —                                                                      | `ApiResponse<Partner[]>`          | 200    |
+| GET    | `/partners/:id`    | ADMIN | —                                                                      | `ApiResponse<Partner>`            | 200    |
+| POST   | `/partners`        | ADMIN | multipart: `name`, `linkUrl`, `logo` (arquivo), `displayOrder?`, `isActive?` | `ApiResponse<Partner>`      | 201    |
+| PATCH  | `/partners/:id`    | ADMIN | multipart parcial (mesmos campos; `logo` opcional)                     | `ApiResponse<Partner>`            | 200    |
+| DELETE | `/partners/:id`    | ADMIN | —                                                                      | _(sem corpo)_                     | 204    |
+
+```typescript
+// lib/types/partner.ts
+interface PublicPartner { id: string; name: string; logoUrl: string; linkUrl: string; }
+interface Partner extends PublicPartner {
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+**Notas:**
+- A logo é enviada como arquivo (PNG/JPEG/WebP, até 2 MB; SVG/GIF recusados). O back normaliza para WebP 480×240 e devolve `logoUrl` absoluta (`/api/uploads/partners/<uuid>.webp`).
+- Envie `FormData` via `partnersService` (`MULTIPART_CONFIG`): a instância axios tem `Content-Type: application/json` por padrão e serializaria o `FormData` como JSON.
+- A home lê `/partners/active` no servidor (`partnersService.getPublicActive`, `fetch` com `next: { revalidate: 3600, tags: [CACHE_TAGS.PARTNERS] }`) e devolve `[]` se a API falhar — a seção some em vez de quebrar o build.
+- Após criar/editar/excluir, a API chama `POST {FRONT}/api/revalidate/` (com barra final, por causa do `trailingSlash: true`) com o header `x-revalidate-secret` e `{ "tag": "partners" }`. A rota só aceita tags de `CACHE_TAG_VALUES` (`lib/config/cache-tags.ts`).
+
+---
+
 ### Mapeamento Service → Query Keys
 
 ```typescript
@@ -980,6 +1010,11 @@ export const QUERY_KEYS = {
     LIST: (p: LeadFilters) => ["leads", "list", p] as const,
     DETAIL: (id: string) => ["leads", id] as const,
   },
+  PARTNERS: {
+    ALL: ["partners"] as const,
+    LIST: ["partners", "list"] as const,
+    DETAIL: (id: string) => ["partners", "detail", id] as const,
+  },
 } as const;
 ```
 
@@ -992,6 +1027,7 @@ export const QUERY_KEYS = {
 | Articles | `services/articles.service.ts` | `usePublishedArticles`, `useArticleBySlug`, `useCreateArticle`, `usePublishArticle`         |
 | Tags     | `services/tags.service.ts`     | `useTags`, `useCreateTag`, `useDeleteTag`                                                   |
 | Leads    | `services/leads.service.ts`    | `useCreateLead`, `useLeads`, `useUpdateLeadStatus`, `useMarkLeadRead`, `useUnreadLeadCount` |
+| Partners | `services/partners.service.ts` | `usePartners` (lista + `createPartner`, `updatePartner`, `deletePartner`); home usa `getPublicActive()` no servidor |
 
 ---
 
@@ -1049,4 +1085,4 @@ export const QUERY_KEYS = {
 
 ---
 
-> **Última atualização:** 2026-03-24 · **Maintainer:** @caetanojpo
+> **Última atualização:** 2026-12-02 · **Maintainer:** @caetanojpo

@@ -1,86 +1,34 @@
-"use client";
+import { PartnerLogoLink } from "@/components/molecules/partner-logo-link";
+import { PARTNERS_SECTION } from "@/lib/constants/partners";
+import type { PublicPartner } from "@/lib/types/partner";
 
-import { useEffect, useRef, useState } from "react";
+interface PartnersSectionProps {
+  partners: PublicPartner[];
+}
 
-const partners = [
-  { name: "Banco do Brasil", initials: "BB" },
-  { name: "Caixa Econômica", initials: "CEF" },
-  { name: "Itaú", initials: "ITAÚ" },
-  { name: "Bradesco", initials: "BRAD" },
-  { name: "Santander", initials: "SANT" },
-  { name: "INSS", initials: "INSS" },
-  { name: "Receita Federal", initials: "RFB" },
-  { name: "OAB", initials: "OAB" },
-  { name: "CRC", initials: "CRC" },
-  { name: "SESCAP", initials: "SESC" },
-];
+const TITLE_ID = "partners-title";
 
-const doubledPartners = [...partners, ...partners];
-
-export function PartnersSection() {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  useEffect(() => {
-    const scrollContainer = scrollRef.current;
-    if (!scrollContainer) return;
-
-    let animationId: number;
-    let scrollPosition = 0;
-    const scrollSpeed = 0.5;
-
-    const animate = () => {
-      if (!isHovered) {
-        scrollPosition += scrollSpeed;
-        if (scrollPosition >= scrollContainer.scrollWidth / 2) {
-          scrollPosition = 0;
-        }
-        scrollContainer.scrollLeft = scrollPosition;
-      }
-      animationId = requestAnimationFrame(animate);
-    };
-
-    animationId = requestAnimationFrame(animate);
-
-    return () => cancelAnimationFrame(animationId);
-  }, [isHovered]);
+/**
+ * "Parceiros e Clientes." band of the home (layout from the home PDF): light grey
+ * background, square cells, at most 6 per row on large screens and fewer on
+ * smaller ones. Renders nothing when there are no active partners.
+ */
+export function PartnersSection({ partners }: PartnersSectionProps) {
+  if (partners.length === 0) return null;
 
   return (
-    <section className="py-16 bg-secondary border-y border-white/10">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="text-center mb-10">
-          <span className="text-primary text-sm tracking-wider uppercase">
-            Parceiros & Instituições
-          </span>
-          <h2 className="text-2xl md:text-3xl font-bold mt-2">
-            Trabalhamos com as{" "}
-            <span className="text-primary">principais instituições</span>
-          </h2>
-        </div>
-
-        <div
-          ref={scrollRef}
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          className="flex overflow-hidden gap-8"
-        >
-          {/* Duplicate for infinite scroll */}
-          {doubledPartners.map((partner, index) => (
-            <div
-              key={index}
-              className="flex-shrink-0 w-32 h-20 bg-white/5 border border-white/10 rounded-lg flex items-center justify-center hover:border-primary/50 transition-colors group cursor-pointer"
-            >
-              <div className="text-center">
-                <span className="text-xl font-bold text-gray-400 group-hover:text-primary transition-colors">
-                  {partner.initials}
-                </span>
-                <p className="text-xs text-gray-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {partner.name}
-                </p>
-              </div>
-            </div>
+    <section aria-labelledby={TITLE_ID} className="bg-partners-bg px-8 pt-10 pb-16 md:px-16">
+      <div className="mx-auto max-w-6xl">
+        <h2 id={TITLE_ID} className="mb-4 text-sm text-black">
+          {PARTNERS_SECTION.TITLE}
+        </h2>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {partners.map((partner) => (
+            <li key={partner.id}>
+              <PartnerLogoLink partner={partner} />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

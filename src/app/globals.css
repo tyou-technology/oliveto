@@ -43,6 +43,7 @@
   --whatsapp: #25D366;
   --whatsapp-hover: #20BD5A;
   --brand-tyou: #00A5B4;
+  --partners-bg: #a1a1a1; /* Light band of the "Parceiros." section (home PDF) */
 }
 /* Custom Tiptap Prose Styles */
 .prose-custom blockquote {
@@ -94,6 +95,7 @@
   --whatsapp: #25D366;
   --whatsapp-hover: #20BD5A;
   --brand-tyou: #00A5B4;
+  --partners-bg: #a1a1a1; /* Light band of the "Parceiros." section (home PDF) */
 }
 
 @theme inline {
@@ -142,6 +144,7 @@
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-hover: var(--whatsapp-hover);
   --color-brand-tyou: var(--brand-tyou);
+  --color-partners-bg: var(--partners-bg);
 }
 
 @layer base {
