@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {motion, type Variants} from "framer-motion";
-import {ArrowRight, FileText, Instagram, Mail, MapPin} from "lucide-react";
+import {ArrowRight, FileText, Globe, Instagram, Mail, MapPin} from "lucide-react";
 import {cva} from "class-variance-authority";
 import {cn} from "@/lib/utils";
 import {ROUTES} from "@/lib/config/routes";
@@ -63,6 +63,13 @@ const LINKS: LinkItem[] = [
     href: "https://wa.me/5543991231726?text=Ol%C3%A1!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es.",
     icon: WhatsAppIcon,
     external: true,
+  },
+  {
+    key: "site",
+    label: "Site",
+    meta: "olivetocontabilidade.com",
+    href: ROUTES.PUBLIC.HOME,
+    icon: Globe,
   },
   {
     key: "instagram",
