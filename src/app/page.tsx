@@ -12,8 +12,11 @@ import { PartnersSection } from "@/components/organisms/partners-section";
 import { NewsletterSection } from "@/components/organisms/newsletter-section";
 import { WhatsAppButton } from "@/components/molecules/whatsapp-button";
 import { Footer } from "@/components/organisms/footer";
+import { partnersService } from "@/services/partners.service";
 
-export default function Home() {
+export default async function Home() {
+  const partners = await partnersService.getPublicActive();
+
   return (
     <main className="min-h-screen bg-neutral-950 text-white">
       <Header />
@@ -26,7 +29,7 @@ export default function Home() {
       <ArticlesCarousel />
       {/* <FaqSection /> */}
       <TestimonialsSection />
-      {/* <PartnersSection /> */}
+      <PartnersSection partners={partners} />
       {/* <NewsletterSection /> */}
       <Footer />
       <WhatsAppButton />
