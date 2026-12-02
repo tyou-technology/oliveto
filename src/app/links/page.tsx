@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LinksView } from "./links-view";
 
 const DESCRIPTION =
-  "Canais oficiais da Oliveto Contabilidade — WhatsApp, Instagram, TikTok, artigos e contato.";
+  "Canais oficiais da Oliveto Contabilidade — WhatsApp, site, Instagram, TikTok, artigos e contato.";
 
 export const metadata: Metadata = {
   title: "Links",
