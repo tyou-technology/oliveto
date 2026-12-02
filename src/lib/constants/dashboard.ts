@@ -10,7 +10,9 @@ import {
   Newspaper,
   Scale,
   Settings,
+  Users,
 } from "lucide-react";
+import { Role } from "@/lib/types/api.types";
 import { ROUTES } from "@/lib/config/routes";
 
 interface NavigationItem {
@@ -19,6 +21,8 @@ interface NavigationItem {
   href: string;
   badge?: number;
   active?: boolean;
+  /** Lowest role that sees the item; omitted = every signed-in user. */
+  minRole?: Role;
 }
 
 export const navigationItems: NavigationItem[] = [
@@ -46,6 +50,7 @@ export const navigationItems: NavigationItem[] = [
   // },
   { icon: Newspaper, label: "Artigos", href: ROUTES.ADMIN.DASHBOARD.ARTIGOS },
   { icon: Handshake, label: "Parceiros", href: ROUTES.ADMIN.DASHBOARD.PARCEIROS },
+  { icon: Users, label: "Usuários", href: ROUTES.ADMIN.DASHBOARD.USUARIOS, minRole: Role.ADMIN },
   {
     icon: MessageSquare,
     label: "Contatos",

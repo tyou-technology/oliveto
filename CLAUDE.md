@@ -653,6 +653,7 @@ Todas as respostas bem-sucedidas seguem o envelope `{ data, _links }` (recurso �
 ```typescript
 // types/enums.ts
 export enum Role {
+  SUPER_ADMIN = "SUPER_ADMIN", // acima de ADMIN; herda todos os acessos de ADMIN
   ADMIN = "ADMIN",
   EDITOR = "EDITOR",
   USER = "USER",
@@ -757,9 +758,16 @@ interface LoginRequest {
 | Método | Rota              | Auth  | Corpo                              | Retorno                 | Status |
 | ------ | ----------------- | ----- | ---------------------------------- | ----------------------- | ------ |
 | GET    | `/users/me`       | JWT   | —                                  | `ApiResponse<User>`     | 200    |
-| PATCH  | `/users/me`       | JWT   | `{ name?, password?, avatarUrl? }` | `ApiResponse<User>`     | 200    |
+| PATCH  | `/users/me`       | JWT   | `{ name?, password?, removeAvatar? }` + arquivo `avatar?` | `ApiResponse<User>` | 200 |
 | GET    | `/users`          | ADMIN | query: `page`, `limit`, `sort`     | `ApiListResponse<User>` | 200    |
+| POST   | `/users`          | ADMIN | `{ name, email, password, role }` + arquivo `avatar?` | `ApiResponse<User>` | 201 |
+| PATCH  | `/users/:id`      | ADMIN | `{ name?, email?, removeAvatar? }` + arquivo `avatar?` | `ApiResponse<User>` | 200 |
 | PATCH  | `/users/:id/role` | ADMIN | `{ role: Role }`                   | `ApiResponse<User>`     | 200    |
+| PATCH  | `/users/:id/password` | ADMIN | `{ password }`                 | _(sem corpo)_           | 204    |
+
+"ADMIN" aqui é mínimo: `SUPER_ADMIN` também passa. Regras (403 no back, espelhadas em `src/lib/auth/roles.ts` para a UI): ninguém edita ou muda a role de alguém acima dele, nem atribui role acima da sua, nem muda a própria role. Senha: `SUPER_ADMIN` troca a de qualquer um; `ADMIN` troca a própria e a de roles menores (não a de outro ADMIN). Trocar a senha derruba as outras sessões em até 15 min. Painel: `/admin/dashboard/usuarios` (`src/features/users`), item de menu com `minRole: Role.ADMIN`.
+
+**Foto do usuário:** upload (PNG/JPEG/WebP, até 2 MB) no formulário do painel, com preview e "Remover foto". `usersService` manda **multipart** (`MULTIPART_CONFIG`) só quando há arquivo; senão JSON. O back recorta em 256×256 WebP e devolve `avatarUrl` absoluta (`/api/uploads/avatars/<uuid>.webp`); `author.avatarUrl` dos artigos vem do mesmo lugar. Sem foto, `UserAvatar` (`components/atoms/user-avatar.tsx`, `next/image` com tamanho fixo) mostra as iniciais; `ArticleAuthor` (molecule) põe foto + nome no card da lista, no carrossel e na página do artigo.
 
 ```typescript
 // types/user.types.ts
@@ -1023,7 +1031,7 @@ export const QUERY_KEYS = {
 | Recurso  | Arquivo de service             | Hooks principais                                                                            |
 | -------- | ------------------------------ | ------------------------------------------------------------------------------------------- |
 | Auth     | `services/auth.service.ts`     | `useLogin`, `useRegister`, `useLogout`, `useRefreshToken`                                   |
-| Users    | `services/users.service.ts`    | `useMe`, `useUpdateProfile`, `useUsers`, `useChangeRole`                                    |
+| Users    | `services/users.service.ts`    | `useUsers` (lista + `createUser`, `updateUser`, `changePassword`) em `features/users`       |
 | Articles | `services/articles.service.ts` | `usePublishedArticles`, `useArticleBySlug`, `useCreateArticle`, `usePublishArticle`         |
 | Tags     | `services/tags.service.ts`     | `useTags`, `useCreateTag`, `useDeleteTag`                                                   |
 | Leads    | `services/leads.service.ts`    | `useCreateLead`, `useLeads`, `useUpdateLeadStatus`, `useMarkLeadRead`, `useUnreadLeadCount` |
