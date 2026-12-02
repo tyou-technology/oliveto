@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo } from "react";
+import { useObjectUrl } from "@/hooks/use-object-url";
 import { ImageIcon } from "lucide-react";
 import { PARTNER_LOGO_RULES, PARTNERS_ADMIN } from "@/lib/constants/partners";
 
@@ -23,14 +23,7 @@ export function PartnerLogoField({
   disabled,
   onChange,
 }: PartnerLogoFieldProps) {
-  const objectUrl = useMemo(() => (value ? URL.createObjectURL(value) : undefined), [value]);
-
-  // Release the blob URL when the file changes or the field unmounts.
-  useEffect(() => {
-    return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [objectUrl]);
+  const objectUrl = useObjectUrl(value);
 
   const previewUrl = objectUrl ?? currentUrl;
   const hintId = `${id}-hint`;

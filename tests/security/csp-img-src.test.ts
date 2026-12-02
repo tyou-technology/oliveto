@@ -11,6 +11,16 @@ describe("CSP img-src", () => {
     expect(imgSrc(getCsp(isDev)).split(" ")).toContain("blob:");
   });
 
+  it("allows the local http API for uploaded images only in dev", () => {
+    expect(imgSrc(getCsp(true)).split(" ")).toContain("http://localhost:8080");
+    expect(imgSrc(getCsp(false)).split(" ")).not.toContain("http://localhost:8080");
+  });
+
+  it("upgrades insecure requests only outside dev", () => {
+    expect(getCsp(true)).not.toContain("upgrade-insecure-requests");
+    expect(getCsp(false)).toContain("upgrade-insecure-requests");
+  });
+
   it("allows blob: previews in vercel.json too", () => {
     const vercel = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "vercel.json"), "utf-8"));
     const csp = vercel.headers

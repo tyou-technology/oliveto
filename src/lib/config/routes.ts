@@ -25,6 +25,7 @@ export const ROUTES = {
       ARTIGOS: "/admin/dashboard/artigos",
       CONTATOS: "/admin/dashboard/contatos",
       PARCEIROS: "/admin/dashboard/parceiros",
+      USUARIOS: "/admin/dashboard/usuarios",
       MENSAGENS: "/admin/dashboard/mensagens",
       NOTIFICACOES: "/admin/dashboard/notificacoes",
       CONFIGURACOES: "/admin/dashboard/configuracoes",

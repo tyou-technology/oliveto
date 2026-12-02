@@ -4,6 +4,8 @@ import { SidebarNavigation } from "./sidebar-navigation";
 import { usePathname } from "next/navigation";
 import { useUnreadLeadsCount } from "@/features/leads/hooks";
 import { ROUTES } from "@/lib/config/routes";
+import { Role, type User } from "@/lib/types/api.types";
+import { useAuthStore } from "@/store/auth.store";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -55,6 +57,20 @@ describe("SidebarNavigation", () => {
     expect(badge).not.toBeNull();
     expect(badge.className).toContain("bg-primary");
     expect(badge.className).toContain("text-primary-foreground");
+  });
+
+  it.each([
+    [Role.SUPER_ADMIN, true],
+    [Role.ADMIN, true],
+    [Role.EDITOR, false],
+  ])("shows the Usuários item to %s: %s", (role, visible) => {
+    (usePathname as any).mockReturnValue("/admin/dashboard");
+    useAuthStore.setState({ user: { id: "u", role } as User });
+
+    render(<SidebarNavigation />);
+
+    expect(Boolean(screen.queryByText("Usuários"))).toBe(visible);
+    useAuthStore.setState({ user: null });
   });
 
   it("does not show badge if count is 0", () => {

@@ -14,6 +14,7 @@ import { sanitizeHtml } from "@/lib/utils/sanitizer";
 import { getArticleTags, type TagResponseDTO } from "@/lib/types/article";
 import { ROUTES } from "@/lib/config/routes";
 import { articlesService } from "@/services/articles.service";
+import { ArticleAuthor } from "@/components/molecules/article-author";
 
 interface ArtigoContentProps {
   slug: string;
@@ -117,10 +118,12 @@ export function ArtigoContent({ slug }: ArtigoContentProps) {
               </p>
             )}
             <div className="flex gap-4 items-center">
-              <p>
-                Autor:{" "}
-                <span className="text-primary">{article.author?.name}</span>
-              </p>
+              <ArticleAuthor
+                author={article.author}
+                label="Autor:"
+                size="sm"
+                nameClassName="text-primary"
+              />
               {article.publishedAt && (
                 <>
                   <span className="w-1 h-1 rounded-full bg-neutral-600" />

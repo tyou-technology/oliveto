@@ -6,15 +6,21 @@ import { navigationItems } from "@/lib/constants/dashboard";
 import { cn } from "@/lib/utils";
 import { useUnreadLeadsCount } from "@/features/leads/hooks";
 import { ROUTES } from "@/lib/config/routes";
+import { isRoleAtLeast } from "@/lib/auth/roles";
+import { useAuthStore } from "@/store/auth.store";
 
 export function SidebarNavigation() {
   const pathname = usePathname();
   const { data: unreadData } = useUnreadLeadsCount();
   const unreadCount = unreadData?.count || 0;
+  const role = useAuthStore((state) => state.user?.role);
+  const visibleItems = navigationItems.filter(
+    (item) => !item.minRole || isRoleAtLeast(role, item.minRole)
+  );
 
   return (
     <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-      {navigationItems.map((item) => {
+      {visibleItems.map((item) => {
         const isActive =
           (pathname?.replace(/\/$/, "") || "") ===
           item.href.replace(/\/$/, "");

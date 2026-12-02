@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArticleResponseDTO, TagResponseDTO, getArticleTags } from "@/lib/types/article";
 import { CategoryBadge } from "@/components/atoms/category-badge";
+import { ArticleAuthor } from "@/components/molecules/article-author";
 import { useState, memo, useMemo } from "react";
 
 interface ArticleGridItemProps {
@@ -74,6 +75,8 @@ export const ArticleGridItem = memo(function ArticleGridItem({ article, tagsMap 
           {article.title}
         </p>
       </Link>
+
+      <ArticleAuthor author={article.author} className="mt-3 text-xs text-neutral-400" />
     </div>
   );
 });

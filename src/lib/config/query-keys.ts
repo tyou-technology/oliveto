@@ -1,4 +1,5 @@
 import type { LeadFilters } from "@/lib/types/lead";
+import type { UserListFilters } from "@/lib/types/user";
 
 interface ArticleListFilters {
   page: number;
@@ -30,6 +31,10 @@ export const QUERY_KEYS = {
     ALL: ["leads"] as const,
     LIST: (filters: LeadFilters) => ["leads", "list", filters] as const,
     UNREAD_COUNT: ["leads", "unread-count"] as const,
+  },
+  USERS: {
+    ALL: ["users"] as const,
+    LIST: (filters: UserListFilters) => ["users", "list", filters] as const,
   },
   PARTNERS: {
     ALL: ["partners"] as const,
